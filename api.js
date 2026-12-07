@@ -1,4 +1,4 @@
-import { pbkdf2 } from "node:crypto";
+import { pbkdf2, scrypt } from "node:crypto";
 
 const stages = ["lead", "applied", "in_progress", "delivered", "paid"];
 const fields = "id, title, client, stage, url, due, notes, created";
@@ -55,12 +55,14 @@ async function digest(value) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 }
 
-function hashPassword(password, salt) {
+function hashPassword(password, salt, legacy = false) {
   return new Promise((resolve, reject) => {
-    pbkdf2(password, salt, 600_000, 32, "sha256", (error, key) => {
+    const finish = (error, key) => {
       if (error) reject(error);
-      else resolve(key.toString("hex"));
-    });
+      else resolve((legacy ? "" : "scrypt:") + key.toString("hex"));
+    };
+    if (legacy) pbkdf2(password, salt, 600_000, 32, "sha256", finish);
+    else scrypt(password, salt, 32, { N: 32_768, r: 8, p: 3, maxmem: 48 * 1024 * 1024 }, finish);
   });
 }
 
@@ -146,8 +148,9 @@ export async function handleApi(request, database, address = "local") {
           crypto.randomUUID(), username, passwordHash, salt).first();
         if (!user) throw new HttpError(409, "Choose another username.");
       } else {
-        const passwordHash = await hashPassword(password, user?.salt ?? "00000000000000000000000000000000");
-        if (!equalHash(passwordHash, user?.password_hash ?? "0".repeat(64)) || !user) {
+        const legacy = user ? !user.password_hash.startsWith("scrypt:") : false;
+        const passwordHash = await hashPassword(password, user?.salt ?? "00000000000000000000000000000000", legacy);
+        if (!equalHash(passwordHash, user?.password_hash ?? "scrypt:" + "0".repeat(64)) || !user) {
           throw new HttpError(401, "Incorrect username or password.");
         }
       }

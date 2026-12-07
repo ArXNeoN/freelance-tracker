@@ -31,6 +31,6 @@ Account requests accept `username` and `password`. A job accepts `title`, `clien
 
 ## Implementation
 
-`api.js` holds the Web Request/Response routes. It takes a small database interface implemented by native D1 in production and the SQLite adapter in `server.js` locally. Every job query includes the user ID from the session. The database stores salted PBKDF2 password hashes and only a hash of each random session token. Cookies are HttpOnly and SameSite=Strict, with Secure enabled over HTTPS. The integration test covers cross-account access, data persistence, mutation validation and session revocation.
+`api.js` holds the Web Request/Response routes. It takes a small database interface implemented by native D1 in production and the SQLite adapter in `server.js` locally. Every job query includes the user ID from the session. New accounts use salted scrypt password hashes. The database stores only a hash of each random session token. Cookies are HttpOnly and SameSite=Strict, with Secure enabled over HTTPS. The integration test covers cross-account access, data persistence, mutation validation and session revocation.
 
 `build-site.js` embeds the three browser assets in a Worker bundle. Hosted deployment needs a D1 binding named `DB` and the migration from `schema.sql`. GitHub Pages can link to this app from a portfolio.
