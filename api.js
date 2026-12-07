@@ -1,7 +1,8 @@
+import { pbkdf2 } from "node:crypto";
+
 const stages = ["lead", "applied", "in_progress", "delivered", "paid"];
 const fields = "id, title, client, stage, url, due, notes, created";
 const day = 86_400_000;
-const encoder = new TextEncoder();
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -51,13 +52,16 @@ function random(size) {
 }
 
 async function digest(value) {
-  return hex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 }
 
-async function hashPassword(password, salt) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const params = { name: "PBKDF2", hash: "SHA-256", iterations: 600_000, salt: encoder.encode(salt) };
-  return hex(await crypto.subtle.deriveBits(params, key, 256));
+function hashPassword(password, salt) {
+  return new Promise((resolve, reject) => {
+    pbkdf2(password, salt, 600_000, 32, "sha256", (error, key) => {
+      if (error) reject(error);
+      else resolve(key.toString("hex"));
+    });
+  });
 }
 
 function equalHash(first, second) {
