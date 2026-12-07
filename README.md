@@ -2,6 +2,8 @@
 
 Track leads, applications, work in progress, deliveries and payments. Each account has its own board. The client and database share the same REST contract in the Node.js app and the hosted Cloudflare Worker build.
 
+[Open the live demo](https://freelance-tracker.arxneon.workers.dev/)
+
 ## Run locally
 
 Requires Node.js 22.13 or newer. The app uses Node's built-in SQLite, HTTP and test modules, so no dependency installation is required.
