@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pageHeaders, staticFiles } from "./server.js";
 
 const assets = {};
@@ -24,8 +24,4 @@ export default {
 `;
 
 await mkdir("dist/server", { recursive: true });
-await mkdir("dist/.openai", { recursive: true });
-await mkdir("drizzle", { recursive: true });
 await writeFile("dist/server/index.js", code);
-await copyFile(".openai/hosting.json", "dist/.openai/hosting.json");
-await copyFile("schema.sql", "drizzle/0000_initial.sql");

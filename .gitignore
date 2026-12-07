@@ -1,3 +1,5 @@
 *.sqlite
 *.sqlite-*
 dist/
+.wrangler/
+wrangler.jsonc

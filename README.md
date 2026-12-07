@@ -13,6 +13,14 @@ npm test
 
 Open `http://127.0.0.1:8787/`. The server creates `tracker.sqlite` beside the source. Use a new username and password. The hosted portfolio demo is intended for sample records.
 
+## How to use
+
+1. Create a sample account and open **New job**.
+2. Add a title and client, then save the job as a lead.
+3. Edit the job to move it to **In progress**. Filter by stage to find it on the board.
+
+![Create a lead, edit its stage, and filter the board](https://arxneon.github.io/tracker-guide.gif)
+
 ## HTTP API
 
 | Method | Resource | Result |
@@ -33,4 +41,11 @@ Account requests accept `username` and `password`. A job accepts `title`, `clien
 
 `api.js` holds the Web Request/Response routes. It takes a small database interface implemented by native D1 in production and the SQLite adapter in `server.js` locally. Every job query includes the user ID from the session. New accounts use salted scrypt password hashes. The database stores only a hash of each random session token. Cookies are HttpOnly and SameSite=Strict, with Secure enabled over HTTPS. The integration test covers cross-account access, data persistence, mutation validation and session revocation.
 
-`build-site.js` embeds the three browser assets in a Worker bundle. Hosted deployment needs a D1 binding named `DB` and the migration from `schema.sql`. GitHub Pages can link to this app from a portfolio.
+## Deploy on Cloudflare Workers
+
+Run `npm run build:worker`. Create a D1 database named `freelance-tracker`, copy `wrangler.example.jsonc` to `wrangler.jsonc`, and set the database ID from Cloudflare. Then apply the database migration and deploy.
+
+```sh
+npx wrangler d1 execute freelance-tracker --remote --file=schema.sql
+npx wrangler deploy
+```
