@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A private freelance application tracker with a REST API.">
+  <title>Freelance Tracker | Mert K.</title>
+  <link rel="stylesheet" href="/tracker.css">
+  <script src="/tracker.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Freelance Tracker<span>.</span></a>
+    <a href="https://arxneon.github.io/">Portfolio</a>
+  </header>
+  <main>
+    <section id="gate" class="gate" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">From first lead<br>to <em>paid.</em></h1>
+        <p>Keep listings, applications and delivery notes together in one private workspace.</p>
+        <div class="preview" aria-hidden="true">
+          <div><span>Lead</span><strong>Landing page refresh</strong><small>Website project</small></div>
+          <div><span>Applied</span><strong>Mobile layout fixes</strong><small>Frontend update</small></div>
+          <div><span>Paid</span><strong>Product listing cleanup</strong><small>Catalog project</small></div>
+        </div>
+      </div>
+      <div class="auth">
+        <h2 id="auth-title">Sign in</h2>
+        <p>Portfolio demo. Use a new password and sample job details.</p>
+        <form id="auth-form">
+          <label>Username<input name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_\-]{2,29}" autocomplete="username" required></label>
+          <label>Password<input name="password" id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+          <button class="primary" type="submit" id="auth-submit">Sign in</button>
+          <button class="secondary" type="button" id="auth-switch">Create an account</button>
+        </form>
+      </div>
+    </section>
+    <section id="workspace" hidden aria-labelledby="board-title">
+      <header class="workspace-header">
+        <div><p id="account"></p><h1 id="board-title">Job board</h1></div>
+        <div class="row"><button id="new-job" type="button" class="primary">New job</button><button type="button" id="logout">Sign out</button></div>
+      </header>
+      <div class="row board-controls">
+        <label for="stage-filter">Stage</label><select id="stage-filter">
+          <option value="">All stages</option><option value="lead">Lead</option><option value="applied">Applied</option>
+          <option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="paid">Paid</option>
+        </select>
+        <span id="job-count"></span>
+      </div>
+      <div id="jobs" class="jobs"></div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+  <dialog id="job-dialog" aria-labelledby="job-form-title">
+    <form id="job-form">
+      <h2 id="job-form-title">New job</h2>
+      <div class="form-grid">
+        <label>Title<input name="title" maxlength="120" required></label>
+        <label>Client<input name="client" maxlength="100"></label>
+        <label>Stage<select name="stage">
+          <option value="lead">Lead</option><option value="applied">Applied</option>
+          <option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="paid">Paid</option>
+        </select></label>
+        <label>Due date<input name="due" type="date"></label>
+      </div>
+      <label>Listing URL<input name="url" type="url" maxlength="1000"></label>
+      <label>Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <p id="job-error" role="alert" hidden></p>
+      <div class="row"><button class="primary" type="submit">Save job</button><button id="close-job" type="button">Cancel</button><button id="delete-job" type="button" class="danger" hidden>Delete job</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <h2 id="delete-title">Delete job?</h2>
+      <p id="delete-label"></p>
+      <p id="delete-error" role="alert" hidden></p>
+      <div class="row"><button type="submit" class="danger">Delete permanently</button><button id="cancel-delete" type="button">Keep job</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
